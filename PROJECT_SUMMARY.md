@@ -1,4 +1,4 @@
-# 🎉 Custom Path AI - Project Complete!
+# 🎉 Pathly AI - Project Complete!
 
 ## 📦 What Was Built
 
@@ -16,7 +16,7 @@ A complete futuristic learning platform with **3 main pages** and full authentic
 │                                     │
 │          [Animated Logo]            │
 │                                     │
-│      Custom Path AI                 │
+│      Pathly AI                 │
 │   Loading your learning journey...  │
 │                                     │
 │   → Auto-redirects to /signin       │
@@ -38,7 +38,7 @@ A complete futuristic learning platform with **3 main pages** and full authentic
 ┌─────────────────────────────────────┐
 │           [Logo Icon]               │
 │                                     │
-│   Welcome to Custom Path AI         │
+│   Welcome to Pathly AI         │
 │ Personalize your learning journey   │
 │                                     │
 │  ╔═══════════════════════════════╗  │
@@ -55,7 +55,7 @@ A complete futuristic learning platform with **3 main pages** and full authentic
 │  ║  [🔍 Continue with Google] ║  │
 │  ╚═══════════════════════════════╝  │
 │                                     │
-│    New to Custom Path AI?           │
+│    New to Pathly AI?           │
 │    Create an account                │
 └─────────────────────────────────────┘
 ```

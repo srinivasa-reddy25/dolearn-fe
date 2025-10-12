@@ -204,5 +204,5 @@ All colors follow the design system defined in `globals.css` and can be customiz
 None currently. Report issues if found.
 
 ## 📝 License
-Part of the DoLearn platform.
+Part of the Pathly AI platform.
 

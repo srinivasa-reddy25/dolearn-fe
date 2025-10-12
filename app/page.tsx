@@ -1,143 +1,253 @@
 'use client';
 
-import { useAuth } from '@/lib/authProvider';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/authProvider';
+import { useEffect } from 'react';
 
 export default function Home() {
-  const { user, loading, logout } = useAuth();
   const router = useRouter();
+  const { user, loading } = useAuth();
 
-  if (loading || !user) {
+  // Redirect to dashboard if user is logged in
+  useEffect(() => {
+    if (!loading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, router]);
+
+  // Show loading state
+  if (loading) {
     return (
       <div className="min-h-screen bg-[#c4c4c4] flex items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center"
-        >
-          <div className="w-16 h-16 border-4 border-black border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="font-orbitron text-xl text-black">Loading...</p>
-        </motion.div>
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#000000] border-t-transparent"></div>
       </div>
     );
   }
 
+  // Show landing page only if user is not logged in
+  if (user) {
+    return null; // Will redirect via useEffect
+  }
+
   return (
-    <div className="min-h-screen bg-[#c4c4c4] flex items-center justify-center p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-2xl w-full"
-      >
-        <div className="bg-white rounded-2xl shadow-2xl p-8 border-4 border-black">
-          {/* Header */}
-          <div className="text-center mb-8">
+    <div className="min-h-screen bg-[#c4c4c4] text-[#000000]" style={{ fontFamily: 'var(--font-orbitron)' }}>
+      {/* Hero Section */}
+      <div className="relative overflow-hidden">
+        {/* Navigation */}
+        <nav className="relative z-10 bg-[#cacaca] border-b-2 border-[#000000]">
+          <div className="container mx-auto px-6 py-6 flex justify-between items-center">
             <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="w-20 h-20 bg-black rounded-full flex items-center justify-center mx-auto mb-4"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-3"
             >
-              <svg
-                className="w-12 h-12 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
+              <div className="w-10 h-10 bg-[#000000] border-2 border-[#000000] flex items-center justify-center">
+                <span className="font-bold text-[0.9rem] text-[#c4c4c4]">PA</span>
+              </div>
+              <span className="font-bold text-[0.9rem] text-[#000000]" style={{ fontWeight: 700 }}>
+                Pathly AI
+              </span>
             </motion.div>
-            <h1 className="font-orbitron text-4xl font-extrabold text-black mb-2">
-              Authentication Success!
-            </h1>
-            <p className="font-orbitron text-lg text-gray-600">
-              Welcome to Custom Path AI
-            </p>
+
+            <motion.button
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              onClick={() => router.push('/signin')}
+              className="px-6 py-2 bg-[#c4c4c4] text-[#000000] border-2 border-[#000000] hover:bg-[#000000] hover:text-[#c4c4c4] transition-all duration-200"
+              style={{ fontWeight: 600, fontSize: '1.1rem' }}
+            >
+              Sign In
+            </motion.button>
+          </div>
+        </nav>
+
+        {/* Hero Content */}
+        <div className="relative z-10 container mx-auto px-6 py-20 lg:py-32">
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-[3.5rem] lg:text-[4rem] text-[#000000] mb-6"
+              style={{ fontWeight: 800, lineHeight: 1.2 }}
+            >
+              Your Personalized Learning Journey
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-xl lg:text-2xl text-[#000000] mb-10"
+              style={{ fontWeight: 500 }}
+            >
+              AI-powered custom learning paths tailored to your goals, skills, and pace
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+            >
+              <button
+                onClick={() => router.push('/signin')}
+                className="px-8 py-4 bg-[#c4c4c4] text-[#000000] border-2 border-[#000000] hover:bg-[#000000] hover:text-[#c4c4c4] transition-all duration-200"
+                style={{ fontWeight: 600, fontSize: '1.1rem' }}
+              >
+                Get Started Free
+              </button>
+              <button
+                onClick={() => {
+                  const featuresSection = document.getElementById('features');
+                  featuresSection?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="px-8 py-4 bg-[#c4c4c4] text-[#000000] border-2 border-[#000000] hover:bg-[#000000] hover:text-[#c4c4c4] transition-all duration-200"
+                style={{ fontWeight: 600, fontSize: '1.1rem' }}
+              >
+                Learn More
+              </button>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div id="features" className="relative z-10 container mx-auto px-6 py-20">
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-[3.5rem] text-[#000000] text-center mb-16"
+          style={{ fontWeight: 800 }}
+        >
+          Why Choose Pathly AI?
+        </motion.h2>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {[
+            {
+              icon: (
+                <svg className="w-8 h-8 text-[#000000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              ),
+              title: 'AI-Powered Roadmaps',
+              description: 'Get personalized learning paths generated by advanced AI based on your goals and current skills'
+            },
+            {
+              icon: (
+                <svg className="w-8 h-8 text-[#000000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              ),
+              title: 'Track Your Progress',
+              description: 'Monitor your learning journey with detailed analytics and milestone tracking'
+            },
+            {
+              icon: (
+                <svg className="w-8 h-8 text-[#000000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              ),
+              title: 'Flexible Learning',
+              description: 'Learn at your own pace with adaptive content that adjusts to your schedule'
+            }
+          ].map((feature, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.2 }}
+              className="bg-[#c4c4c4] border-2 border-[#000000] p-8 hover:bg-[#000000] hover:text-[#c4c4c4] transition-all duration-300 group"
+            >
+              <div className="w-16 h-16 bg-[#c4c4c4] group-hover:bg-[#c4c4c4] border-2 border-[#000000] flex items-center justify-center mb-6">
+                {feature.icon}
+              </div>
+              <h3 className="text-xl text-[#000000] group-hover:text-[#c4c4c4] mb-4" style={{ fontWeight: 700 }}>
+                {feature.title}
+              </h3>
+              <p className="text-[#000000] group-hover:text-[#a0a0a0]" style={{ fontWeight: 500 }}>
+                {feature.description}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA Section */}
+      <div className="relative z-10 container mx-auto px-6 py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bg-[#c4c4c4] border-2 border-[#000000] p-12 text-center"
+        >
+          <h2 className="text-[3.5rem] text-[#000000] mb-6" style={{ fontWeight: 800 }}>
+            Ready to Start Your Journey?
+          </h2>
+          <p className="text-xl text-[#000000] mb-8" style={{ fontWeight: 500 }}>
+            Join thousands of learners achieving their goals with Pathly AI
+          </p>
+          <button
+            onClick={() => router.push('/signin')}
+            className="px-10 py-4 bg-[#c4c4c4] text-[#000000] border-2 border-[#000000] hover:bg-[#000000] hover:text-[#c4c4c4] transition-all duration-200"
+            style={{ fontWeight: 600, fontSize: '1.1rem' }}
+          >
+            Get Started Now
+          </button>
+        </motion.div>
+      </div>
+
+      {/* Footer */}
+      <footer className="relative z-10 bg-[#000000] border-t-2 border-[#000000] mt-20">
+        <div className="container mx-auto px-6 py-12">
+          <div className="grid md:grid-cols-3 gap-8 mb-8">
+            {/* Brand */}
+            <div>
+              <h3 className="text-[#c4c4c4] mb-4" style={{ fontWeight: 700, fontSize: '1.1rem' }}>
+                Pathly AI
+              </h3>
+              <p className="text-[#a0a0a0]" style={{ fontWeight: 600 }}>
+                Personalized learning paths powered by AI
+              </p>
+            </div>
+
+            {/* Links */}
+            <div>
+              <h4 className="text-[#c4c4c4] mb-4" style={{ fontWeight: 700 }}>Quick Links</h4>
+              <ul className="space-y-2">
+                <li>
+                  <a href="#features" className="text-[#a0a0a0] hover:text-[#000000] transition-colors" style={{ fontWeight: 600 }}>
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <button onClick={() => router.push('/signin')} className="text-[#a0a0a0] hover:text-[#000000] transition-colors" style={{ fontWeight: 600 }}>
+                    Sign In
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <h4 className="text-[#c4c4c4] mb-4" style={{ fontWeight: 700 }}>Connect</h4>
+              <p className="text-[#a0a0a0]" style={{ fontWeight: 600 }}>
+                Start your learning journey today
+              </p>
+            </div>
           </div>
 
-          {/* User Info Card */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="bg-gray-50 rounded-xl p-6 mb-6 border-2 border-black"
-          >
-            <h2 className="font-orbitron text-xl font-bold text-black mb-4">
-              User Information
-            </h2>
-            <div className="space-y-3">
-              <div className="flex items-start">
-                <span className="font-orbitron font-semibold text-black min-w-[100px]">
-                  Name:
-                </span>
-                <span className="font-orbitron text-gray-700">
-                  {user.displayName || 'Not provided'}
-                </span>
-              </div>
-              <div className="flex items-start">
-                <span className="font-orbitron font-semibold text-black min-w-[100px]">
-                  Email:
-                </span>
-                <span className="font-orbitron text-gray-700 break-all">
-                  {user.email}
-                </span>
-              </div>
-              <div className="flex items-start">
-                <span className="font-orbitron font-semibold text-black min-w-[100px]">
-                  User ID:
-                </span>
-                <span className="font-orbitron text-gray-700 text-sm break-all">
-                  {user.uid}
-                </span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Action Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="space-y-3"
-          >
-            <button
-              onClick={() => router.push('/requirements')}
-              className="w-full bg-black text-white font-orbitron font-bold py-3 px-6 rounded-lg hover:bg-gray-800 transition-colors duration-200 border-2 border-black"
-            >
-              Go to Requirements
-            </button>
-            <button
-              onClick={() => router.push('/roadmap')}
-              className="w-full bg-white text-black font-orbitron font-bold py-3 px-6 rounded-lg hover:bg-gray-100 transition-colors duration-200 border-2 border-black"
-            >
-              Go to Roadmap
-            </button>
-            <button
-              onClick={logout}
-              className="w-full bg-red-500 text-white font-orbitron font-bold py-3 px-6 rounded-lg hover:bg-red-600 transition-colors duration-200 border-2 border-black"
-            >
-              Sign Out
-            </button>
-          </motion.div>
+          <div className="border-t border-[#a0a0a0] pt-6">
+            <p className="text-center text-[#c4c4c4]" style={{ fontWeight: 600 }}>
+              © 2025 Pathly AI. All rights reserved.
+            </p>
+          </div>
         </div>
-
-        {/* Footer Note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-          className="text-center mt-6 font-orbitron text-sm text-black"
-        >
-          ✅ Authentication is working correctly!
-        </motion.p>
-      </motion.div>
+      </footer>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const protectedRoutes: string[] = [
-  '/',
   '/requirements',
   '/roadmap',
+  '/dashboard',
 ];
 
 const authRoutes: string[] = [
   '/signin',
+  '/'
 ];
 
 export function middleware(request: NextRequest): NextResponse {
@@ -28,10 +29,10 @@ export function middleware(request: NextRequest): NextResponse {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Redirect authenticated users from signin to home
+  // Redirect authenticated users from auth routes to dashboard
   if (isAuthRoute && isLoggedIn) {
-    const homeUrl = new URL('/', request.url);
-    return NextResponse.redirect(homeUrl);
+    const dashboardUrl = new URL('/dashboard', request.url);
+    return NextResponse.redirect(dashboardUrl);
   }
 
   return NextResponse.next();

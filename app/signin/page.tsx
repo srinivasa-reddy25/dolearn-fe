@@ -102,7 +102,7 @@ export default function SignInPage() {
                     </svg>
                   </div>
                   <h1 className="font-orbitron text-2xl font-bold text-black">
-                    Custom Path AI
+                    Pathly AI
                   </h1>
                 </div>
 
@@ -115,7 +115,7 @@ export default function SignInPage() {
                   transition={{ duration: 0.4 }}
                   className="font-orbitron text-3xl font-extrabold text-black mb-2 text-center"
                 >
-                  {isSignUp ? 'Create Account' : 'Sign in to Custom Path AI'}
+                  {isSignUp ? 'Create Account' : 'Sign in to Pathly AI'}
                 </motion.h2>
 
                 {/* Google Sign In Button */}

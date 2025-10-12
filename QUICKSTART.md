@@ -40,7 +40,7 @@
 1. Go to **Project Settings** (gear icon)
 2. Scroll to "Your apps"
 3. Click the web icon `</>`
-4. Register your app (name: "Custom Path AI Web")
+4. Register your app (name: "Pathly AI Web")
 5. **Copy the firebaseConfig object**
 
 ### Step 4: Create .env.local File

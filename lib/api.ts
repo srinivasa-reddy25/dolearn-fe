@@ -12,6 +12,7 @@ interface ApiResponse<T = unknown> {
 }
 
 interface UserData {
+  data: {
   uid: string;
   email: string;
   name?: string;
@@ -21,6 +22,8 @@ interface UserData {
   preferences?: Record<string, unknown>;
   createdAt?: string;
   updatedAt?: string;
+  };
+  message: string;
 }
 
 /**

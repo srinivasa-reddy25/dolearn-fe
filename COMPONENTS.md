@@ -46,7 +46,7 @@ Body: font-weight: 400-500
 <Container>
   └─ <AnimatedCard>
       ├─ <Logo> (Lightbulb icon in black square)
-      ├─ <Title> "Welcome to Custom Path AI"
+      ├─ <Title> "Welcome to Pathly AI"
       ├─ <Subtitle> "Personalize your learning journey"
       ├─ <AuthCard>
       │   ├─ <EmailInput>
@@ -54,7 +54,7 @@ Body: font-weight: 400-500
       │   ├─ <SignInButton>
       │   ├─ <Divider> "OR"
       │   └─ <GoogleSignInButton>
-      └─ <FooterText> "New to Custom Path AI?"
+      └─ <FooterText> "New to Pathly AI?"
 ```
 
 **Key Features**:

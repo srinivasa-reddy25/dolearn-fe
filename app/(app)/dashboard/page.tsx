@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getFeaturedPaths, addFeaturedPath, FeaturedPath } from '@/lib/api';
+import { getFeaturedPaths, addFeaturedPath, FeaturedPath, getUser, UserData } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/authProvider';
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { user: firebaseUser, loading: authLoading } = useAuth();
+  const [user, setUser] = useState<UserData | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
   const [featuredPaths, setFeaturedPaths] = useState<FeaturedPath[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -15,8 +19,16 @@ export default function DashboardPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
-    fetchFeaturedPaths();
-  }, []);
+    // Only fetch data when auth is ready and user is authenticated
+    if (!authLoading && firebaseUser) {
+      fetchUserData();
+      fetchFeaturedPaths();
+    } else if (!authLoading && !firebaseUser) {
+      // If auth is done loading but no user, stop loading states
+      setUserLoading(false);
+      setLoading(false);
+    }
+  }, [authLoading, firebaseUser]);
 
   // Auto-hide toast after 5 seconds
   useEffect(() => {
@@ -25,6 +37,19 @@ export default function DashboardPage() {
       return () => clearTimeout(timer);
     }
   }, [toast]);
+
+  const fetchUserData = async () => {
+    try {
+      setUserLoading(true);
+      const response = await getUser();
+      setUser(response.data || null);
+    } catch (err) {
+      console.error('Failed to load user data:', err);
+      // Don't show error for user data as it's not critical
+    } finally {
+      setUserLoading(false);
+    }
+  };
 
   const fetchFeaturedPaths = async () => {
     try {
@@ -91,10 +116,30 @@ export default function DashboardPage() {
 
       {/* Hero Section */}
       <div className="rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-background p-8 border">
-        <h1 className="text-3xl font-bold mb-2">Welcome to Your Learning Dashboard</h1>
-        <p className="text-muted-foreground text-lg">
-          Explore curated learning paths and start your journey to master new skills
-        </p>
+        {userLoading ? (
+          <>
+            <Skeleton className="h-9 w-96 mb-2" />
+            <Skeleton className="h-6 w-full max-w-2xl" />
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-bold mb-2">
+              {user?.data.name ? `Welcome back, ${user.data.name}!` : 'Welcome to Your Learning Dashboard'}
+            </h1>
+            <p className="text-muted-foreground text-lg">
+              {user?.data.email ? (
+                <>
+                  Logged in as <span className="font-medium text-foreground">{user.data.email}</span> •
+                  {user.data.userType && (
+                    <span className="ml-1 capitalize">{user.data.userType} Account</span>
+                  )}
+                </>
+              ) : (
+                'Explore curated learning paths and start your journey to master new skills'
+              )}
+            </p>
+          </>
+        )}
       </div>
 
       {/* Featured Learning Paths Section */}
@@ -168,7 +213,7 @@ export default function DashboardPage() {
               return (
                 <div
                   key={path._id}
-                  className="border-2 border-black rounded-2xl overflow-hidden bg-card hover:shadow-xl transition-shadow"
+                  className="border-2 border-black rounded-2xl overflow-hidden hover:shadow-xl transition-shadow"
                 >
                   {/* Card Content */}
                   <div className="p-6 space-y-4">

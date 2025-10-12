@@ -22,7 +22,7 @@ export function LayoutWrapper({ children }: LayoutWrapperProps) {
       <AppSidebar />
       <SidebarInset>
         <PageHeader 
-          title="Custom Path AI"
+          title="Pathly AI"
         />
         {children}
       </SidebarInset>

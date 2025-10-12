@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Orbitron } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/authProvider";
-import { LayoutWrapper } from "@/components/layout-wrapper";
 
 const orbitron = Orbitron({
   variable: "--font-orbitron",
@@ -11,7 +10,7 @@ const orbitron = Orbitron({
 });
 
 export const metadata: Metadata = {
-  title: "Custom Path AI",
+  title: "Pathly AI",
   description: "Personalize your learning journey",
 };
 
@@ -26,9 +25,7 @@ export default function RootLayout({
         className={`${orbitron.variable} antialiased`}
       >
         <AuthProvider>
-          <LayoutWrapper>
-            {children}
-          </LayoutWrapper>
+          {children}
         </AuthProvider>
       </body>
     </html>

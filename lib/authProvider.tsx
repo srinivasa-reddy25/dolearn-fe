@@ -122,7 +122,7 @@ function AuthProvider({ children }: AuthProviderProps) {
 
       storeAuthCookie(token);
 
-      router.push('/');
+      router.push('/dashboard');
     } catch (error) {
       console.error('Google login error:', error);
       throw error;
@@ -156,7 +156,7 @@ function AuthProvider({ children }: AuthProviderProps) {
       const token = await userCredential.user.getIdToken();
       storeAuthCookie(token);
       await syncWithBackend(userCredential.user, 'login');
-      router.push('/');
+      router.push('/dashboard');
     } catch (error) {
       console.log('Login error:', error);
       throw error;
@@ -178,7 +178,7 @@ function AuthProvider({ children }: AuthProviderProps) {
 
     await syncWithBackend(userCredential.user, 'register');
 
-    router.push('/');
+    router.push('/dashboard');
   };
 
   const logout = (): void => {

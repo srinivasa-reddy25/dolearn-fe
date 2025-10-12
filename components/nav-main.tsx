@@ -29,13 +29,13 @@ export function NavMain({
       <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">Platform</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
-          <SidebarMenuItem key={item.title}>
+          <SidebarMenuItem key={item.title} className="flex items-center justify-center">
             <SidebarMenuButton 
               asChild 
               tooltip={item.title}
               isActive={pathname === item.url}
             >
-              <Link href={item.url}>
+              <Link href={item.url} >
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>
               </Link>

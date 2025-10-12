@@ -1,4 +1,4 @@
-# Custom Path AI - Setup Guide
+# Pathly AI - Setup Guide
 
 A futuristic learning platform built with Next.js 14, Tailwind CSS, Framer Motion, and Firebase Auth.
 
