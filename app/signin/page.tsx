@@ -30,9 +30,9 @@ export default function SignInPage() {
       } else {
         await login(email, password);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`${isSignUp ? 'Registration' : 'Login'} error:`, err);
-      setError(err.message || `Failed to ${isSignUp ? 'sign up' : 'sign in'}`);
+      setError(err instanceof Error ? err.message : `Failed to ${isSignUp ? 'sign up' : 'sign in'}`);
     } finally {
       setLoading(false);
     }
@@ -44,9 +44,9 @@ export default function SignInPage() {
 
     try {
       await loginWithGoogle();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Google login error:', err);
-      setError(err.message || 'Failed to sign in with Google');
+      setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
     } finally {
       setLoading(false);
     }

@@ -16,7 +16,7 @@ export default function RoadmapListPage() {
       try {
         setLoading(true);
         const response = await getAllLearningPaths();
-        setLearningPaths(response.data.learningPaths);
+        setLearningPaths(response.data?.learningPaths || []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch learning paths');
       } finally {
@@ -36,14 +36,6 @@ export default function RoadmapListPage() {
       case 'completed': return 'bg-green-500';
       case 'in-progress': return 'bg-yellow-500';
       default: return 'bg-gray-400';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'completed': return 'Completed';
-      case 'in-progress': return 'In Progress';
-      default: return 'Not Started';
     }
   };
 
@@ -162,8 +154,8 @@ export default function RoadmapListPage() {
                             )}`}></div>
                           </div>
                           <p className="font-orbitron text-gray-600 text-sm leading-relaxed">
-                            {path.description.length > 120 
-                              ? `${path.description.substring(0, 120)}...` 
+                            {path.description.length > 120
+                              ? `${path.description.substring(0, 120)}...`
                               : path.description}
                           </p>
                         </div>

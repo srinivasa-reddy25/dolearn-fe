@@ -29,13 +29,13 @@ export interface AuthContextType {
   register: (displayName: string, email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => void;
-  getUserProfile: () => Promise<any>;
+  getUserProfile: () => Promise<unknown>;
   updateUserProfile: (userData: {
     name?: string;
     timezone?: string;
-    profile?: any;
-    preferences?: any;
-  }) => Promise<any>;
+    profile?: Record<string, unknown>;
+    preferences?: Record<string, unknown>;
+  }) => Promise<unknown>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -225,8 +225,8 @@ function AuthProvider({ children }: AuthProviderProps) {
   const updateUserProfile = async (userData: {
     name?: string;
     timezone?: string;
-    profile?: any;
-    preferences?: any;
+    profile?: Record<string, unknown>;
+    preferences?: Record<string, unknown>;
   }) => {
     if (!user) {
       throw new Error('No user logged in');

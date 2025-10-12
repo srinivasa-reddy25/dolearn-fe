@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
-import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { getLearningPathOverview, getAllDays, LearningPathOverview, Day } from '@/lib/api';
 
@@ -17,8 +17,6 @@ export default function LearningPathOverviewPage() {
   const router = useRouter();
   const params = useParams();
   const pathId = params.pathId as string;
-  const containerRef = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -28,8 +26,8 @@ export default function LearningPathOverviewPage() {
           getLearningPathOverview(pathId),
           getAllDays(pathId)
         ]);
-        setOverview(overviewResponse.data);
-        setDays(daysResponse.data.days);
+        setOverview(overviewResponse.data ?? null);
+        setDays(daysResponse.data?.days ?? []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch learning path data');
       } finally {
@@ -62,23 +60,11 @@ export default function LearningPathOverviewPage() {
   }, [pathId]);
 
   const handleDayClick = (day: Day) => {
+    // Prevent navigation to locked days
+    if (day.isLocked) {
+      return;
+    }
     router.push(`/roadmap/${pathId}/day/${day.weekNumber}/${day.dayInWeek}`);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed': return 'bg-green-500';
-      case 'in-progress': return 'bg-yellow-500';
-      default: return 'bg-gray-400';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'completed': return '✓';
-      case 'in-progress': return '⏳';
-      default: return '○';
-    }
   };
 
   if (loading) {
@@ -224,11 +210,10 @@ export default function LearningPathOverviewPage() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveTab('overview')}
-                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                  activeTab === 'overview'
-                    ? 'bg-black text-white border-black'
-                    : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                }`}
+                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'overview'
+                  ? 'bg-black text-white border-black'
+                  : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
+                  }`}
               >
                 📊 Overview
               </motion.button>
@@ -236,11 +221,10 @@ export default function LearningPathOverviewPage() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveTab('timeline')}
-                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                  activeTab === 'timeline'
-                    ? 'bg-black text-white border-black'
-                    : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                }`}
+                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'timeline'
+                  ? 'bg-black text-white border-black'
+                  : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
+                  }`}
               >
                 📅 Timeline
               </motion.button>
@@ -281,7 +265,7 @@ export default function LearningPathOverviewPage() {
 
               {/* Skills */}
               <div className="bg-[#c4c4c4] border-4 border-black rounded-2xl p-8">
-                <h2 className="font-orbitron text-2xl font-bold text-black mb-6">🛠️ Skills You'll Learn</h2>
+                <h2 className="font-orbitron text-2xl font-bold text-black mb-6">🛠️ Skills You&apos;ll Learn</h2>
                 <div className="flex flex-wrap gap-3">
                   {overview.skills.map((skill, index) => (
                     <motion.span
@@ -403,7 +387,7 @@ export default function LearningPathOverviewPage() {
                 <div className="relative space-y-24 max-w-6xl mx-auto px-4">
                   {days.map((day, index) => {
                     const isOnRight = index % 2 === 0;
-                    
+
                     return (
                       <motion.div
                         key={day.serialDay}
@@ -416,13 +400,21 @@ export default function LearningPathOverviewPage() {
                         <div className={`flex items-center gap-8 ${isOnRight ? 'flex-row' : 'flex-row-reverse'}`}>
                           {/* Info Card */}
                           <motion.div
-                            whileHover={{ scale: 1.05, x: isOnRight ? -10 : 10 }}
-                            className="flex-1 bg-[#c4c4c4] border-4 border-black rounded-xl p-6 shadow-lg cursor-pointer"
+                            whileHover={!day.isLocked ? { scale: 1.05, x: isOnRight ? -10 : 10 } : {}}
+                            className={`flex-1 border-4 border-black rounded-xl p-6 shadow-lg ${day.isLocked
+                              ? 'bg-gray-300 opacity-60 cursor-not-allowed'
+                              : 'bg-[#c4c4c4] cursor-pointer'
+                              }`}
                             onClick={() => handleDayClick(day)}
                           >
-                            <h3 className="font-orbitron font-bold text-black text-lg mb-2">
-                              Level {day.serialDay}
-                            </h3>
+                            <div className="flex items-center justify-between mb-2">
+                              <h3 className="font-orbitron font-bold text-black text-lg">
+                                Level {day.serialDay}
+                              </h3>
+                              {day.isLocked && (
+                                <span className="text-xl">🔒</span>
+                              )}
+                            </div>
                             <h4 className="font-orbitron text-black text-sm mb-3 font-semibold">
                               Topic – {day.title}
                             </h4>
@@ -434,15 +426,22 @@ export default function LearningPathOverviewPage() {
                               <span>•</span>
                               <span>📅 Day {day.dayInWeek}</span>
                             </div>
+                            {day.isLocked && (
+                              <div className="mt-3 pt-3 border-t border-gray-400">
+                                <p className="font-orbitron text-xs text-gray-600 italic">
+                                  Complete previous days to unlock
+                                </p>
+                              </div>
+                            )}
                           </motion.div>
 
                           {/* Pin Marker */}
                           <motion.div
-                            whileHover={{ scale: 1.2 }}
-                            whileTap={{ scale: 0.9 }}
-                            onClick={() => setSelectedDay(day)}
-                            className="relative cursor-pointer flex-shrink-0"
-                            animate={day.status === 'in-progress' ? {
+                            whileHover={!day.isLocked ? { scale: 1.2 } : {}}
+                            whileTap={!day.isLocked ? { scale: 0.9 } : {}}
+                            onClick={() => !day.isLocked && setSelectedDay(day)}
+                            className={`relative flex-shrink-0 ${day.isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                            animate={day.status === 'in-progress' && !day.isLocked ? {
                               boxShadow: [
                                 '0 0 20px rgba(0,0,0,0.3)',
                                 '0 0 40px rgba(0,0,0,0.6)',
@@ -452,23 +451,22 @@ export default function LearningPathOverviewPage() {
                             transition={{ duration: 2, repeat: Infinity }}
                           >
                             {/* Pin Base */}
-                            <div className={`w-20 h-20 rounded-full border-4 border-black flex items-center justify-center font-orbitron font-bold text-2xl shadow-xl ${
-                              day.status === 'completed' 
+                            <div className={`w-20 h-20 rounded-full border-4 border-black flex items-center justify-center font-orbitron font-bold text-2xl shadow-xl ${day.isLocked
+                              ? 'bg-gradient-to-br from-gray-500 to-gray-600 text-gray-300'
+                              : day.status === 'completed'
                                 ? 'bg-gradient-to-br from-gray-600 to-black text-white'
                                 : day.status === 'in-progress'
-                                ? 'bg-gradient-to-br from-gray-100 to-white text-black'
-                                : 'bg-gradient-to-br from-gray-400 to-gray-500 text-gray-700'
-                            }`}>
-                              {day.status === 'completed' && '✓'}
-                              {day.status === 'in-progress' && '⏳'}
-                              {day.status === 'not-started' && '🔒'}
+                                  ? 'bg-gradient-to-br from-gray-100 to-white text-black'
+                                  : 'bg-gradient-to-br from-gray-400 to-gray-500 text-gray-700'
+                              }`}>
+                              {day.isLocked ? '🔒' : day.status === 'completed' ? '✓' : day.status === 'in-progress' ? '⏳' : '○'}
                             </div>
                             {/* Pin Pointer Triangle */}
-                            <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent ${
+                            <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent ${day.isLocked ? 'border-t-gray-600' :
                               day.status === 'completed' ? 'border-t-black' :
-                              day.status === 'in-progress' ? 'border-t-white' :
-                              'border-t-gray-500'
-                            }`} />
+                                day.status === 'in-progress' ? 'border-t-white' :
+                                  'border-t-gray-500'
+                              }`} />
                           </motion.div>
 
                           {/* Empty space for balance */}
@@ -512,17 +510,36 @@ export default function LearningPathOverviewPage() {
                             {selectedDay.description}
                           </p>
                         </div>
+                        {selectedDay.isLocked && (
+                          <div className="bg-yellow-100 border-2 border-yellow-600 rounded-lg p-4">
+                            <div className="flex items-center gap-2">
+                              <span className="text-2xl">🔒</span>
+                              <div>
+                                <h4 className="font-orbitron font-bold text-black">This day is locked</h4>
+                                <p className="font-orbitron text-sm text-gray-700">
+                                  Complete previous days to unlock this content
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         <div className="flex gap-3">
                           <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                            whileHover={!selectedDay.isLocked ? { scale: 1.05 } : {}}
+                            whileTap={!selectedDay.isLocked ? { scale: 0.95 } : {}}
                             onClick={() => {
-                              handleDayClick(selectedDay);
-                              setSelectedDay(null);
+                              if (!selectedDay.isLocked) {
+                                handleDayClick(selectedDay);
+                                setSelectedDay(null);
+                              }
                             }}
-                            className="flex-1 px-6 py-3 bg-black text-white rounded-lg font-orbitron font-bold hover:bg-gray-800 transition-colors"
+                            disabled={selectedDay.isLocked}
+                            className={`flex-1 px-6 py-3 rounded-lg font-orbitron font-bold transition-colors ${selectedDay.isLocked
+                              ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                              : 'bg-black text-white hover:bg-gray-800'
+                              }`}
                           >
-                            View Full Details →
+                            {selectedDay.isLocked ? '🔒 Locked' : 'View Full Details →'}
                           </motion.button>
                           <motion.button
                             whileHover={{ scale: 1.05 }}

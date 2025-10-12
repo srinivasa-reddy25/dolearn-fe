@@ -60,9 +60,9 @@ export default function DayDetailPage() {
         try {
           // Call backend API to persist the change
           await updateDayStatus(pathId, weekNumber, dayNumber, 'completed');
-          
+
           console.log('Day marked as complete');
-          
+
           // Show success message and navigate back after a short delay
           setTimeout(() => {
             router.push(`/roadmap/${pathId}?tab=timeline&completed=true`);
@@ -98,9 +98,9 @@ export default function DayDetailPage() {
   // Helper function to parse and format content as bullet points
   const formatContent = (content: string, asBulletPoints: boolean = false) => {
     if (!content) return '';
-    
+
     let formatted = content;
-    
+
     // Format code blocks FIRST (before other processing)
     formatted = formatted.replace(
       /```(\w+)?\n([\s\S]*?)```/g,
@@ -111,14 +111,14 @@ export default function DayDetailPage() {
         </div>`;
       }
     );
-    
+
     // Convert to bullet points if requested
     if (asBulletPoints) {
       // Split by double newlines for paragraphs or by existing list markers
       const lines = formatted.split('\n').filter(line => line.trim());
       const bulletPoints: string[] = [];
-      
-      for (let line of lines) {
+
+      for (const line of lines) {
         const trimmed = line.trim();
         // Skip if it's a code block marker
         if (trimmed.includes('<div class="my-4 bg-gray-900')) {
@@ -142,102 +142,102 @@ export default function DayDetailPage() {
           bulletPoints.push(line); // Keep HTML as is
         }
       }
-      
+
       formatted = bulletPoints.join('\n');
     }
-    
+
     // Make URLs clickable
     formatted = formatted.replace(
       /(https?:\/\/[^\s]+)/g,
       '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline font-semibold break-all">$1</a>'
     );
-    
+
     // Format inline code with `
     formatted = formatted.replace(
       /`([^`]+)`/g,
       '<code class="bg-gray-200 text-red-600 px-2 py-1 rounded font-mono text-sm">$1</code>'
     );
-    
+
     // Bold text with **
     formatted = formatted.replace(
       /\*\*([^*]+)\*\*/g,
       '<strong class="font-bold text-black">$1</strong>'
     );
-    
+
     // Italic text with *
     formatted = formatted.replace(
       /\*([^*]+)\*/g,
       '<em class="italic">$1</em>'
     );
-    
+
     // Convert bullet points to HTML list items with styling
     formatted = formatted.replace(
       /^[•-]\s+(.+)$/gm,
       '<div class="flex gap-3 mb-3"><span class="text-black font-bold flex-shrink-0">•</span><span class="flex-1">$1</span></div>'
     );
-    
+
     // Convert numbered lists
     formatted = formatted.replace(
       /^(\d+)\.\s+(.+)$/gm,
       '<div class="flex gap-3 mb-3"><span class="text-black font-bold flex-shrink-0">$1.</span><span class="flex-1">$2</span></div>'
     );
-    
+
     return formatted;
   };
 
   // Parse content into sections (assignments, tasks, etc.)
   const parseContentSections = (content: string) => {
-    const sections: Array<{type: string; title: string; content: string}> = [];
-    
+    const sections: Array<{ type: string; title: string; content: string }> = [];
+
     // Split by common section markers
     const lines = content.split('\n');
     let currentSection = { type: 'content', title: 'Learning Content', content: '' };
-    
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       const lowerLine = line.toLowerCase();
-      
+
       // Detect assignment sections
       if (lowerLine.includes('assignment') || lowerLine.includes('exercise')) {
         if (currentSection.content) {
-          sections.push({...currentSection});
+          sections.push({ ...currentSection });
         }
-        currentSection = { 
-          type: 'assignment', 
+        currentSection = {
+          type: 'assignment',
           title: line.replace(/^#+\s*/, '') || 'Assignment',
-          content: '' 
+          content: ''
         };
       }
       // Detect code task/answer patterns
       else if (lowerLine.includes('task:') || lowerLine.includes('problem:')) {
         if (currentSection.content) {
-          sections.push({...currentSection});
+          sections.push({ ...currentSection });
         }
-        currentSection = { 
-          type: 'task', 
+        currentSection = {
+          type: 'task',
           title: line.replace(/^#+\s*/, ''),
-          content: '' 
+          content: ''
         };
       }
       else if (lowerLine.includes('solution:') || lowerLine.includes('answer:')) {
         if (currentSection.content) {
-          sections.push({...currentSection});
+          sections.push({ ...currentSection });
         }
-        currentSection = { 
-          type: 'solution', 
+        currentSection = {
+          type: 'solution',
           title: line.replace(/^#+\s*/, ''),
-          content: '' 
+          content: ''
         };
       }
       else {
         currentSection.content += line + '\n';
       }
     }
-    
+
     if (currentSection.content) {
       sections.push(currentSection);
     }
-    
+
     return sections.length > 0 ? sections : [{ type: 'content', title: 'Learning Content', content }];
   };
 
@@ -351,13 +351,12 @@ export default function DayDetailPage() {
             {/* Status and Progress */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className={`px-4 py-2 rounded-lg font-orbitron font-semibold ${
-                  day.status === 'completed' ? 'bg-green-500 text-white' :
-                  day.status === 'in-progress' ? 'bg-yellow-500 text-black' :
-                  'bg-gray-400 text-black'
-                }`}>
+                <div className={`px-4 py-2 rounded-lg font-orbitron font-semibold ${day.status === 'completed' ? 'bg-green-500 text-white' :
+                    day.status === 'in-progress' ? 'bg-yellow-500 text-black' :
+                      'bg-gray-400 text-black'
+                  }`}>
                   {day.status === 'completed' ? '✓ Completed' :
-                   day.status === 'in-progress' ? '⏳ In Progress' : '○ Not Started'}
+                    day.status === 'in-progress' ? '⏳ In Progress' : '○ Not Started'}
                 </div>
                 {day.capacityMinutes && (
                   <div className="px-4 py-2 bg-black text-white rounded-lg font-orbitron font-semibold">
@@ -378,11 +377,10 @@ export default function DayDetailPage() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveTab('content')}
-                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                  activeTab === 'content'
+                className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'content'
                     ? 'bg-black text-white border-black'
                     : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                }`}
+                  }`}
               >
                 📖 Content
               </motion.button>
@@ -391,11 +389,10 @@ export default function DayDetailPage() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setActiveTab('assignment')}
-                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                    activeTab === 'assignment'
+                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'assignment'
                       ? 'bg-black text-white border-black'
                       : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                  }`}
+                    }`}
                 >
                   📝 Assignment
                 </motion.button>
@@ -405,11 +402,10 @@ export default function DayDetailPage() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setActiveTab('assessment')}
-                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                    activeTab === 'assessment'
+                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'assessment'
                       ? 'bg-black text-white border-black'
                       : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                  }`}
+                    }`}
                 >
                   🎯 Assessment
                 </motion.button>
@@ -419,11 +415,10 @@ export default function DayDetailPage() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setActiveTab('quiz')}
-                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${
-                    activeTab === 'quiz'
+                  className={`px-6 py-3 rounded-lg font-orbitron font-semibold border-2 transition-all ${activeTab === 'quiz'
                       ? 'bg-black text-white border-black'
                       : 'bg-[#c4c4c4] text-black border-black hover:bg-gray-300'
-                  }`}
+                    }`}
                 >
                   🧠 Quiz ({day.quiz.length})
                 </motion.button>
@@ -461,11 +456,10 @@ export default function DayDetailPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.1 }}
-                  className={`border-4 border-black rounded-2xl p-8 ${
-                    section.type === 'task' ? 'bg-gray-200' :
-                    section.type === 'solution' ? 'bg-gray-200' :
-                    'bg-[#c4c4c4]'
-                  }`}
+                  className={`border-4 border-black rounded-2xl p-8 ${section.type === 'task' ? 'bg-gray-200' :
+                      section.type === 'solution' ? 'bg-gray-200' :
+                        'bg-[#c4c4c4]'
+                    }`}
                 >
                   <div className="flex items-center gap-3 mb-6">
                     {section.type === 'task' && <span className="text-3xl">🎯</span>}
@@ -473,15 +467,15 @@ export default function DayDetailPage() {
                     {section.type === 'content' && <span className="text-3xl">📚</span>}
                     <h2 className="font-orbitron text-2xl font-bold text-black">
                       {section.type === 'task' ? '🎯 Task' :
-                       section.type === 'solution' ? '✅ Solution' :
-                       section.title}
+                        section.type === 'solution' ? '✅ Solution' :
+                          section.title}
                     </h2>
                   </div>
-                  
+
                   <div className="prose prose-lg max-w-none">
-                    <div 
+                    <div
                       className="font-orbitron text-gray-700 leading-relaxed text-lg"
-                      dangerouslySetInnerHTML={{ 
+                      dangerouslySetInnerHTML={{
                         __html: formatContent(section.content, true)
                       }}
                     />
@@ -529,16 +523,16 @@ export default function DayDetailPage() {
                       </p>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div className="bg-white border-2 border-black rounded-xl p-6">
                       <h3 className="font-orbitron text-xl font-bold text-black mb-4 flex items-center gap-2">
                         <span className="text-2xl">🎯</span>
                         What You Need To Do
                       </h3>
-                      <div 
+                      <div
                         className="font-orbitron text-gray-800 leading-relaxed text-lg"
-                        dangerouslySetInnerHTML={{ 
+                        dangerouslySetInnerHTML={{
                           __html: formatContent(section.content, true)
                         }}
                       />
@@ -597,12 +591,11 @@ export default function DayDetailPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.1 }}
-                  className={`border-4 border-black rounded-2xl p-8 ${
-                    section.type === 'assignment' ? 'bg-yellow-50' :
-                    section.type === 'task' ? 'bg-blue-50' :
-                    section.type === 'solution' ? 'bg-green-50' :
-                    'bg-[#c4c4c4]'
-                  }`}
+                  className={`border-4 border-black rounded-2xl p-8 ${section.type === 'assignment' ? 'bg-yellow-50' :
+                      section.type === 'task' ? 'bg-blue-50' :
+                        section.type === 'solution' ? 'bg-green-50' :
+                          'bg-[#c4c4c4]'
+                    }`}
                 >
                   <div className="flex items-center gap-3 mb-6">
                     {section.type === 'assignment' && <span className="text-3xl">📝</span>}
@@ -610,16 +603,16 @@ export default function DayDetailPage() {
                     {section.type === 'solution' && <span className="text-3xl">✅</span>}
                     <h2 className="font-orbitron text-2xl font-bold text-black">
                       {section.type === 'assignment' ? '📝 Assignment' :
-                       section.type === 'task' ? '🎯 Task' :
-                       section.type === 'solution' ? '✅ Solution' :
-                       '🎯 Assessment'}
+                        section.type === 'task' ? '🎯 Task' :
+                          section.type === 'solution' ? '✅ Solution' :
+                            '🎯 Assessment'}
                     </h2>
                   </div>
-                  
+
                   <div className="prose prose-lg max-w-none">
-                    <div 
+                    <div
                       className="font-orbitron text-gray-700 leading-relaxed text-lg"
-                      dangerouslySetInnerHTML={{ 
+                      dangerouslySetInnerHTML={{
                         __html: formatContent(section.content, true)
                       }}
                     />
@@ -651,7 +644,7 @@ export default function DayDetailPage() {
                       <h3 className="font-orbitron text-lg font-bold text-black mb-4">
                         Question {index + 1}: {question.question}
                       </h3>
-                      
+
                       <div className="space-y-3 mb-6">
                         {question.options.map((option) => (
                           <label key={option.optionId} className="flex items-center gap-3 cursor-pointer">

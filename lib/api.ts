@@ -5,7 +5,7 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const AUTH_BASE = `${API_BASE_URL}/api/v1/auth`;
 
-interface ApiResponse<T = any> {
+interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data?: T;
@@ -17,8 +17,8 @@ interface UserData {
   name?: string;
   userType?: 'student' | 'admin';
   timezone?: string;
-  profile?: any;
-  preferences?: any;
+  profile?: Record<string, unknown>;
+  preferences?: Record<string, unknown>;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -114,7 +114,7 @@ export const googleAuth = async (
  */
 export const getUser = async (token?: string): Promise<ApiResponse<UserData>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${AUTH_BASE}/user`, {
     method: 'GET',
     headers: {
@@ -139,13 +139,13 @@ export const updateUser = async (
   userData: {
     name?: string;
     timezone?: string;
-    profile?: any;
-    preferences?: any;
+    profile?: Record<string, unknown>;
+    preferences?: Record<string, unknown>;
   },
   token?: string
 ): Promise<ApiResponse<UserData>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${AUTH_BASE}/user`, {
     method: 'PATCH',
     headers: {
@@ -168,12 +168,13 @@ export const updateUser = async (
  * DELETE /api/v1/auth/user
  * Delete user account (NOT IMPLEMENTED YET)
  */
-export const deleteUser = async (token?: string): Promise<ApiResponse> => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const deleteUser = async (_token?: string): Promise<ApiResponse> => {
   throw new Error('Delete user endpoint not implemented yet');
-  
+
   // Uncomment when ready to implement:
   /*
-  const authToken = token || await getAuthToken();
+  const authToken = _token || await getAuthToken();
   
   const response = await fetch(`${AUTH_BASE}/user`, {
     method: 'DELETE',
@@ -231,6 +232,7 @@ export interface Day {
   title: string;
   description: string;
   status: 'not-started' | 'in-progress' | 'completed';
+  isLocked?: boolean;
   dateISO?: string;
 }
 
@@ -309,7 +311,7 @@ export const generateLearningPath = async (
   token?: string
 ): Promise<ApiResponse<LearningPath>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/generate`, {
     method: 'POST',
     headers: {
@@ -334,7 +336,7 @@ export const generateLearningPath = async (
  */
 export const getAllLearningPaths = async (token?: string): Promise<ApiResponse<{ count: number; learningPaths: LearningPath[] }>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths`, {
     method: 'GET',
     headers: {
@@ -357,7 +359,7 @@ export const getAllLearningPaths = async (token?: string): Promise<ApiResponse<{
  */
 export const getAllDays = async (pathId: string, token?: string): Promise<ApiResponse<{ pathId: string; pathTitle: string; totalDays: number; days: Day[] }>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/${pathId}/days`, {
     method: 'GET',
     headers: {
@@ -393,7 +395,7 @@ export const getDetailedDay = async (
   day: DetailedDay;
 }>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/${pathId}/days/${weekNumber}/${dayNumber}`, {
     method: 'GET',
     headers: {
@@ -416,7 +418,7 @@ export const getDetailedDay = async (
  */
 export const getLearningPathOverview = async (pathId: string, token?: string): Promise<ApiResponse<LearningPathOverview>> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/${pathId}/overview`, {
     method: 'GET',
     headers: {
@@ -445,7 +447,7 @@ export const updateDayStatus = async (
   token?: string
 ): Promise<ApiResponse> => {
   const authToken = token || await getAuthToken();
-  
+
   const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/${pathId}/days/${weekNumber}/${dayNumber}/status`, {
     method: 'PATCH',
     headers: {
@@ -459,6 +461,77 @@ export const updateDayStatus = async (
 
   if (!response.ok) {
     throw new Error(result.error || result.message || 'Failed to update day status');
+  }
+
+  return result;
+};
+
+// Featured Learning Paths Types
+export interface FeaturedPath {
+  _id: string;
+  title: string;
+  description: string;
+  goals: string[];
+  skills: string[];
+  schedule: {
+    totalWeeks: number;
+    daysPerWeek: number;
+    hoursPerDay: number;
+  };
+  isAdded: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * GET /api/v1/learning-paths/featured
+ * Get all featured learning paths
+ */
+export const getFeaturedPaths = async (token?: string): Promise<ApiResponse<{ featuredPaths: FeaturedPath[]; totalCount: number }>> => {
+  const authToken = token || await getAuthToken();
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/featured`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || result.message || 'Failed to fetch featured paths');
+  }
+
+  return result;
+};
+
+/**
+ * POST /api/v1/learning-paths/featured/:pathId/add
+ * Add a featured learning path to user's collection
+ */
+export const addFeaturedPath = async (
+  pathId: string,
+  token?: string
+): Promise<ApiResponse<{
+  pathId: string;
+  title: string;
+  description: string;
+  originalPathId: string;
+}>> => {
+  const authToken = token || await getAuthToken();
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/featured/${pathId}/add`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || result.message || 'Failed to add featured path');
   }
 
   return result;

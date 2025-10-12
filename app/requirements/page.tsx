@@ -43,12 +43,12 @@ export default function RequirementsPage() {
 
   const handleInputChange = (field: keyof FormData, value: string | string[]) => {
     let processedValue: string | string[] | number = value;
-    
+
     // Convert string values to numbers for numeric fields
     if (field === 'totalWeeks' || field === 'hoursPerDay' || field === 'daysPerWeek') {
       processedValue = value === '' ? 0 : Number(value);
     }
-    
+
     setFormData((prev) => ({ ...prev, [field]: processedValue }));
     // Clear errors when user starts typing
     setErrors([]);
@@ -102,7 +102,7 @@ export default function RequirementsPage() {
     if (!allValid) return;
 
     setLoading(true);
-    
+
     try {
       // Call the learning paths API
       const response = await generateLearningPath({
@@ -121,14 +121,15 @@ export default function RequirementsPage() {
       // Navigate to the roadmap list page
       console.log('Learning path generated:', response.data);
       router.push('/roadmap');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to generate learning path:', error);
-      
+
       // Check if it's a network error (backend not available)
-      const errorMessage = error.message?.includes('fetch') || error.message?.includes('Failed to fetch')
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage = message?.includes('fetch') || message?.includes('Failed to fetch')
         ? 'Backend server is not available. Please ensure the backend server is running at ' + (process.env.NEXT_PUBLIC_API_URL || 'the configured URL')
-        : error.message || 'Failed to generate learning path. Please try again.';
-      
+        : message || 'Failed to generate learning path. Please try again.';
+
       alert(errorMessage);
       setErrors([errorMessage]);
     } finally {
@@ -194,11 +195,10 @@ export default function RequirementsPage() {
                     setActiveTab(tab.id);
                   }
                 }}
-                className={`flex-1 px-6 py-4 font-orbitron font-semibold text-sm transition-all relative ${
-                  activeTab === tab.id
+                className={`flex-1 px-6 py-4 font-orbitron font-semibold text-sm transition-all relative ${activeTab === tab.id
                     ? 'text-black bg-[#c4c4c4]'
                     : 'text-black bg-[#c4c4c4] hover:bg-gray-300'
-                }`}
+                  }`}
               >
                 <span className="mr-2">{tab.icon}</span>
                 {tab.name}
@@ -234,9 +234,8 @@ export default function RequirementsPage() {
                         value={formData.prompt}
                         onChange={(e) => handleInputChange('prompt', e.target.value)}
                         rows={4}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('prompt') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('prompt') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                         placeholder="Describe what you want to learn in detail..."
                       />
                     </div>
@@ -248,9 +247,8 @@ export default function RequirementsPage() {
                       <select
                         value={formData.currentSkillLevel}
                         onChange={(e) => handleInputChange('currentSkillLevel', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('currentSkillLevel') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('currentSkillLevel') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                       >
                         <option value="">Select level</option>
                         <option value="beginner">Beginner</option>
@@ -266,9 +264,8 @@ export default function RequirementsPage() {
                       <select
                         value={formData.learningDepth}
                         onChange={(e) => handleInputChange('learningDepth', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('learningDepth') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('learningDepth') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                       >
                         <option value="">Select depth</option>
                         <option value="surface">Surface Level</option>
@@ -284,9 +281,8 @@ export default function RequirementsPage() {
                       <select
                         value={formData.language}
                         onChange={(e) => handleInputChange('language', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('language') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('language') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                       >
                         <option value="">Select language</option>
                         <option value="en">English</option>
@@ -310,9 +306,8 @@ export default function RequirementsPage() {
                         max="104"
                         value={formData.totalWeeks || ''}
                         onChange={(e) => handleInputChange('totalWeeks', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('totalWeeks') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('totalWeeks') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                         placeholder="e.g., 24"
                       />
                     </div>
@@ -328,9 +323,8 @@ export default function RequirementsPage() {
                         step="0.5"
                         value={formData.hoursPerDay || ''}
                         onChange={(e) => handleInputChange('hoursPerDay', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('hoursPerDay') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('hoursPerDay') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                         placeholder="e.g., 2"
                       />
                     </div>
@@ -345,9 +339,8 @@ export default function RequirementsPage() {
                         max="7"
                         value={formData.daysPerWeek || ''}
                         onChange={(e) => handleInputChange('daysPerWeek', e.target.value)}
-                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${
-                          errors.includes('daysPerWeek') ? 'border-red-600 animate-shake' : 'border-black/60'
-                        }`}
+                        className={`w-full px-4 py-3 bg-[#c4c4c4] border-2 rounded-lg font-orbitron text-black placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black transition-all hover:border-black/80 ${errors.includes('daysPerWeek') ? 'border-red-600 animate-shake' : 'border-black/60'
+                          }`}
                         placeholder="e.g., 5"
                       />
                     </div>
@@ -475,13 +468,12 @@ export default function RequirementsPage() {
           {tabs.map((tab) => (
             <div
               key={tab.id}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                tab.id === activeTab
+              className={`h-2 rounded-full transition-all duration-300 ${tab.id === activeTab
                   ? 'w-12 bg-black'
                   : tab.id < activeTab
-                  ? 'w-8 bg-gray-700'
-                  : 'w-8 bg-gray-400'
-              }`}
+                    ? 'w-8 bg-gray-700'
+                    : 'w-8 bg-gray-400'
+                }`}
             />
           ))}
         </motion.div>
