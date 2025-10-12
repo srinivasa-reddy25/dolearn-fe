@@ -433,5 +433,36 @@ export const getLearningPathOverview = async (pathId: string, token?: string): P
   return result;
 };
 
+/**
+ * PATCH /api/v1/learning-paths/:pathId/days/:weekNumber/:dayNumber/status
+ * Update day completion status
+ */
+export const updateDayStatus = async (
+  pathId: string,
+  weekNumber: number,
+  dayNumber: number,
+  status: 'not-started' | 'in-progress' | 'completed',
+  token?: string
+): Promise<ApiResponse> => {
+  const authToken = token || await getAuthToken();
+  
+  const response = await fetch(`${API_BASE_URL}/api/v1/learning-paths/${pathId}/days/${weekNumber}/${dayNumber}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authToken}`,
+    },
+    body: JSON.stringify({ status }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || result.message || 'Failed to update day status');
+  }
+
+  return result;
+};
+
 export type { ApiResponse, UserData };
 

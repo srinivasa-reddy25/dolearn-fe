@@ -164,7 +164,7 @@ await updateUserProfile({ name: "Jane Doe", timezone: "America/New_York" });
 
 ## Important Notes
 
-1. ⚠️ **Port Number:** The URL uses port `500` as specified. If the backend is actually on port `5000`, update `.env.local`.
+1. ⚠️ **Port Number:** The URL uses port `500` as specified. If the backend is actually on port `5001`, update `.env.local`.
 
 2. ✅ **All Auth Headers:** Every request includes `Authorization: Bearer <firebase_token>` header.
 
