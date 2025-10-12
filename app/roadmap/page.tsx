@@ -135,120 +135,96 @@ export default function RoadmapListPage() {
             </motion.button>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="flex flex-col gap-6">
             <AnimatePresence>
               {learningPaths.map((path, index) => (
                 <motion.div
                   key={path.pathId}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02, y: -5 }}
+                  whileHover={{ scale: 1.01, x: 5 }}
                   className="bg-[#c4c4c4] border-4 border-black rounded-2xl overflow-hidden shadow-xl cursor-pointer group"
                   onClick={() => handlePathClick(path.pathId)}
                 >
-                  {/* Card Header */}
-                  <div className="p-6 border-b-4 border-black">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <h3 className="font-orbitron text-2xl font-bold text-black mb-2 group-hover:text-gray-700 transition-colors">
-                          {path.title}
-                        </h3>
-                        <p className="font-orbitron text-gray-600 text-sm leading-relaxed">
-                          {path.description}
-                        </p>
+                  {/* Horizontal Card Layout */}
+                  <div className="flex flex-col md:flex-row">
+                    {/* Left Section - Main Info */}
+                    <div className="flex-1 p-6 border-b-4 md:border-b-0 md:border-r-4 border-black">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="font-orbitron text-2xl md:text-3xl font-bold text-black group-hover:text-gray-700 transition-colors">
+                              {path.title}
+                            </h3>
+                            <div className={`w-3 h-3 rounded-full ${getStatusColor(
+                              path.progress.completedDays > 0 ? 'in-progress' : 'not-started'
+                            )}`}></div>
+                          </div>
+                          <p className="font-orbitron text-gray-600 text-sm leading-relaxed">
+                            {path.description.length > 120 
+                              ? `${path.description.substring(0, 120)}...` 
+                              : path.description}
+                          </p>
+                        </div>
                       </div>
-                      <div className="ml-4">
-                        <div className={`w-4 h-4 rounded-full ${getStatusColor(
-                          path.progress.completedDays > 0 ? 'in-progress' : 'not-started'
-                        )}`}></div>
-                      </div>
-                    </div>
 
-                    {/* Progress Bar */}
-                    <div className="mb-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-orbitron text-sm font-semibold text-black">
-                          Progress
-                        </span>
-                        <span className="font-orbitron text-sm font-bold text-black">
-                          {path.progress.completionPercent}%
-                        </span>
-                      </div>
-                      <div className="w-full h-3 bg-gray-300 rounded-full overflow-hidden border-2 border-black">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${path.progress.completionPercent}%` }}
-                          transition={{ duration: 1, delay: index * 0.1 }}
-                          className="h-full bg-gradient-to-r from-gray-600 to-black"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Stats */}
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      <div className="bg-black text-white p-3 rounded-lg">
-                        <div className="font-orbitron text-lg font-bold">{path.progress.totalDays}</div>
-                        <div className="font-orbitron text-xs">Total Days</div>
-                      </div>
-                      <div className="bg-gray-200 text-black p-3 rounded-lg">
-                        <div className="font-orbitron text-lg font-bold">{path.progress.completedDays}</div>
-                        <div className="font-orbitron text-xs">Completed</div>
-                      </div>
-                      <div className="bg-gray-200 text-black p-3 rounded-lg">
-                        <div className="font-orbitron text-lg font-bold">{path.schedule.totalWeeks}</div>
-                        <div className="font-orbitron text-xs">Weeks</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className="p-6">
-                    {/* Skills Tags */}
-                    <div className="mb-4">
-                      <h4 className="font-orbitron text-sm font-bold text-black mb-2">Skills</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {path.skills.slice(0, 4).map((skill, skillIndex) => (
-                          <span
-                            key={skillIndex}
-                            className="px-3 py-1 bg-black text-white text-xs font-orbitron rounded-full"
-                          >
-                            {skill}
+                      {/* Progress Bar */}
+                      <div className="mt-4">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="font-orbitron text-sm font-semibold text-black">
+                            Progress
                           </span>
-                        ))}
-                        {path.skills.length > 4 && (
-                          <span className="px-3 py-1 bg-gray-300 text-black text-xs font-orbitron rounded-full">
-                            +{path.skills.length - 4}
+                          <span className="font-orbitron text-sm font-bold text-black">
+                            {path.progress.completionPercent}%
                           </span>
-                        )}
+                        </div>
+                        <div className="w-full h-3 bg-gray-300 rounded-full overflow-hidden border-2 border-black">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${path.progress.completionPercent}%` }}
+                            transition={{ duration: 1, delay: index * 0.1 }}
+                            className="h-full bg-gradient-to-r from-gray-600 to-black"
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Schedule Info */}
-                    <div className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="font-orbitron text-gray-600">⏱️</span>
-                        <span className="font-orbitron text-gray-600">
-                          {path.schedule.hoursPerDay}h/day, {path.schedule.daysPerWeek} days/week
-                        </span>
+                    {/* Right Section - Stats & Action */}
+                    <div className="w-full md:w-80 p-6 flex flex-col justify-between">
+                      {/* Stats */}
+                      <div className="grid grid-cols-3 gap-3 mb-4">
+                        <div className="bg-black text-white p-3 rounded-lg text-center">
+                          <div className="font-orbitron text-xl font-bold">{path.progress.totalDays}</div>
+                          <div className="font-orbitron text-xs">Total Days</div>
+                        </div>
+                        <div className="bg-gray-200 text-black p-3 rounded-lg text-center border-2 border-black">
+                          <div className="font-orbitron text-xl font-bold">{path.progress.completedDays}</div>
+                          <div className="font-orbitron text-xs">Completed</div>
+                        </div>
+                        <div className="bg-gray-200 text-black p-3 rounded-lg text-center border-2 border-black">
+                          <div className="font-orbitron text-xl font-bold">{path.schedule.totalWeeks}</div>
+                          <div className="font-orbitron text-xs">Weeks</div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-orbitron text-gray-600">📅</span>
-                        <span className="font-orbitron text-gray-600">
-                          {new Date(path.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
 
-                    {/* Action Button */}
-                    <motion.div
-                      whileHover={{ scale: 1.02 }}
-                      className="mt-4"
-                    >
-                      <div className="w-full py-3 bg-black text-white rounded-lg font-orbitron font-bold text-center group-hover:bg-gray-800 transition-colors">
-                        {path.progress.completedDays > 0 ? 'Continue Learning' : 'Start Learning'}
+                      {/* Schedule Info */}
+                      <div className="mb-4 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-orbitron text-gray-600">⏱️</span>
+                          <span className="font-orbitron text-sm text-gray-600">
+                            {path.schedule.hoursPerDay}h/day • {path.schedule.daysPerWeek} days/week
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-orbitron text-gray-600">📅</span>
+                          <span className="font-orbitron text-sm text-gray-600">
+                            Started {new Date(path.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
                       </div>
-                    </motion.div>
+
+                    </div>
                   </div>
                 </motion.div>
               ))}

@@ -121,9 +121,16 @@ export default function RequirementsPage() {
       // Navigate to the roadmap list page
       console.log('Learning path generated:', response.data);
       router.push('/roadmap');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to generate learning path:', error);
-      setErrors(['Failed to generate learning path. Please try again.']);
+      
+      // Check if it's a network error (backend not available)
+      const errorMessage = error.message?.includes('fetch') || error.message?.includes('Failed to fetch')
+        ? 'Backend server is not available. Please ensure the backend server is running at ' + (process.env.NEXT_PUBLIC_API_URL || 'the configured URL')
+        : error.message || 'Failed to generate learning path. Please try again.';
+      
+      alert(errorMessage);
+      setErrors([errorMessage]);
     } finally {
       setLoading(false);
     }
